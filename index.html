@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local model command builder | fmcli</title>
+<meta name="description" content="Build correctly quoted curl, Python and JavaScript requests for OpenAI-compatible servers and Ollama. Runs in your browser.">
+<link rel="canonical" href="https://fmcli.github.io/">
+<meta property="og:title" content="Local model command builder">
+<meta property="og:description" content="Correctly quoted curl, Python and JavaScript for local language model servers.">
+<meta property="og:url" content="https://fmcli.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231746a2'/%3E%3Cpath d='M8 9l7 7-7 7M17 24h8' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Local model command builder</h1><p>Fill in the request. Copy a command that survives quotes, newlines and symbols.</p></header>
+<main>
+<form id="form" autocomplete="off">
+  <fieldset class="api"><legend>API</legend>
+    <label><input type="radio" name="api" value="openai" checked> OpenAI-compatible <code>/v1/chat/completions</code></label>
+    <label><input type="radio" name="api" value="ollama"> Ollama <code>/api/chat</code></label></fieldset>
+  <div class="row"><label for="base">Server address</label><input id="base" name="base" list="ports" value="http://localhost:11434" spellcheck="false" inputmode="url">
+  <datalist id="ports"><option value="http://localhost:11434">Ollama default</option><option value="http://localhost:1234">LM Studio default</option><option value="http://localhost:8080">llama.cpp server default</option><option value="http://localhost:8000">vLLM default</option></datalist></div>
+  <div class="row"><label for="model">Model name</label><input id="model" name="model" value="my-model" spellcheck="false" aria-describedby="mh"><small id="mh">Exactly as your server lists it.</small></div>
+  <div class="row"><label for="system">System text (optional)</label><textarea id="system" name="system" rows="2">Answer in one short paragraph.</textarea></div>
+  <div class="row"><label for="prompt">Prompt</label><textarea id="prompt" name="prompt" rows="5">What's the difference between "a pint" and $5 of milk?</textarea></div>
+  <details><summary>Options</summary><div class="opts">
+    <div><label for="temperature">Temperature</label><input id="temperature" name="temperature" inputmode="decimal"></div>
+    <div><label for="topP">Top p</label><input id="topP" name="topP" inputmode="decimal"></div>
+    <div><label for="maxTokens">Max output tokens</label><input id="maxTokens" name="maxTokens" inputmode="numeric"></div>
+    <div><label for="seed">Seed</label><input id="seed" name="seed" inputmode="numeric"></div>
+    <div id="ctxbox" hidden><label for="numCtx">Context length</label><input id="numCtx" name="numCtx" inputmode="numeric"></div>
+    <div class="wide"><label for="stop">Stop sequences, one per line</label><textarea id="stop" name="stop" rows="2"></textarea></div>
+    <label class="wide"><input type="checkbox" name="json"> Ask for JSON output</label>
+    <p class="wide">Blank options are left out, so the server's own defaults apply. Not every server supports every option.</p></div></details>
+  <label class="check"><input type="checkbox" name="stream"> Stream the reply as it is written</label>
+  <div class="row"><label for="keyEnv">API key variable name (optional)</label><input id="keyEnv" name="keyEnv" placeholder="LOCAL_API_KEY" spellcheck="false" aria-describedby="kh"><small id="kh">Name of an environment variable, never the key itself. The command reads it when you run it.</small></div>
+</form>
+<section id="out" aria-label="Generated code">
+  <div class="bar"><div id="tabs" role="tablist" aria-label="Language">
+    <button role="tab" type="button" id="t-curl" aria-controls="panel" aria-selected="true">curl</button><button role="tab" type="button" id="t-python" aria-controls="panel" aria-selected="false" tabindex="-1">Python</button><button role="tab" type="button" id="t-js" aria-controls="panel" aria-selected="false" tabindex="-1">JavaScript</button></div>
+    <button id="copy" type="button">Copy</button></div>
+  <pre id="panel" role="tabpanel" aria-labelledby="t-curl" tabindex="0"><code id="code"></code></pre>
+  <p id="note"></p><p id="msg" role="status"></p>
+</section>
+</main>
+<footer><p>Nothing you type is sent or saved. This page does not contact your server. Not affiliated with OpenAI, Ollama or any server project. <a href="https://github.com/fmcli/fmcli.github.io">Source on GitHub</a></p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
