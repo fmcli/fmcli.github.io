@@ -65,6 +65,13 @@ export function payload(cfg) {
   const temperature = number(cfg, 'temperature', 'Temperature');
   const top_p = number(cfg, 'topP', 'Top p', { max: 1 });
   const max = number(cfg, 'maxTokens', 'Maximum output tokens', { int: true, min: 1 });
+  // fm serve ignores top_p, seed, stop and max_tokens, and refuses json_object, so none of them are written.
+  if (cfg.api === 'apple') {
+    const body = { model, messages, stream: !!cfg.stream };
+    if (temperature !== undefined) body.temperature = temperature;
+    if (max !== undefined) body.max_completion_tokens = max;
+    return body;
+  }
   const seed = number(cfg, 'seed', 'Seed', { int: true });
   const stops = String(cfg.stop ?? '').split('\n').map((s) => s.replace(/\r$/, '')).filter(Boolean);
   const stop = stops.length ? stops : undefined;
@@ -93,7 +100,7 @@ function python(url, body, key, ollama) {
     ? `with urllib.request.urlopen(request) as response:\n    data = json.load(response)\nprint(${ollama ? 'data["message"]["content"]' : 'data["choices"][0]["message"]["content"]'})`
     : ollama
       ? `with urllib.request.urlopen(request) as response:\n    for line in response:\n        if line.strip():\n            chunk = json.loads(line)\n            if "error" in chunk:\n                raise RuntimeError(chunk["error"])\n            print(chunk.get("message", {}).get("content", ""), end="", flush=True)\nprint()`
-      : `with urllib.request.urlopen(request) as response:\n    for raw in response:\n        line = raw.decode("utf-8").strip()\n        if not line.startswith("data:"):\n            continue\n        event = line[5:].strip()\n        if event == "[DONE]":\n            break\n        for choice in json.loads(event).get("choices", []):\n            print(choice.get("delta", {}).get("content") or "", end="", flush=True)\nprint()`;
+      : `with urllib.request.urlopen(request) as response:\n    for raw in response:\n        line = raw.decode("utf-8").strip()\n        if not line.startswith("data:"):\n            continue\n        event = line[5:].strip()\n        if event == "[DONE]":\n            break\n        chunk = json.loads(event)\n        if "error" in chunk:\n            raise RuntimeError(chunk["error"])\n        for choice in chunk.get("choices", []):\n            print(choice.get("delta", {}).get("content") or "", end="", flush=True)\nprint()`;
   return `import json\n${key ? 'import os\n' : ''}import urllib.request
 
 body = ${toPython(body)}
@@ -118,7 +125,9 @@ function js(url, body, key, ollama) {
     : `    if (!line.startsWith("data:")) continue;
     const event = line.slice(5).trim();
     if (event === "[DONE]") continue;
-    process.stdout.write(JSON.parse(event).choices?.[0]?.delta?.content ?? "");`;
+    const chunk = JSON.parse(event);
+    if (chunk.error) throw new Error(chunk.error.message ?? chunk.error);
+    process.stdout.write(chunk.choices?.[0]?.delta?.content ?? "");`;
   const read = !body.stream
     ? `const data = await response.json();\nconsole.log(${ollama ? 'data.message.content' : 'data.choices[0].message.content'});`
     : `const decoder = new TextDecoder();
@@ -147,6 +156,43 @@ ${read}
 `;
 }
 
+// The same request with Apple's own command. fm respond has no temperature or length option.
+export function fmCommand(cfg) {
+  const system = String(cfg.system ?? '').trim() ? cfg.system : '';
+  const parts = ['fm respond'];
+  if (cfg.model !== 'system') parts.push(`--model ${shellQuote(String(cfg.model).trim())}`);
+  if (!cfg.stream) parts.push('--no-stream');
+  if (system) parts.push(`--instructions ${shellQuote(system)}`);
+  return `${parts.join(' ')} \\\n  -- ${shellQuote(cfg.prompt)}`;
+}
+
+// Reads a Chat Completions stream piece by piece. Returns the new text; throws if the server reports an error.
+export function streamReader() {
+  let buffer = '';
+  return (text) => {
+    buffer += text;
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    let out = '';
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue;
+      const event = line.slice(5).trim();
+      if (!event || event === '[DONE]') continue;
+      const chunk = JSON.parse(event);
+      if (chunk.error) throw Object.assign(new Error(chunk.error.message ?? 'The model stopped with an error.'), { partial: out });
+      out += chunk.choices?.[0]?.delta?.content ?? '';
+    }
+    return out;
+  };
+}
+
+export function explain(message) {
+  const m = String(message ?? '');
+  if (/context size|context window/i.test(m)) return 'This chat is now too long for the model. Start a new chat, or send a shorter message.';
+  if (/guardrail|unsafe|sensitive/i.test(m)) return 'Apple\u2019s safety check stopped this answer. Try wording it differently.';
+  return m || 'The model could not answer.';
+}
+
 export function build(cfg) {
   const ollama = cfg.api === 'ollama';
   const url = endpoint(cfg.base, cfg.api), body = payload(cfg), key = envName(cfg.keyEnv);
@@ -156,5 +202,6 @@ export function build(cfg) {
   if (bytes > 120000) warnings.push('This request is too long for one shell argument on many systems. Use the Python or JavaScript version.');
   const u = new URL(url);
   if (key && u.protocol === 'http:' && !/^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(u.hostname)) warnings.push('This sends your key over plain http to another machine. Use https if the server supports it.');
-  return { url, body, warnings, curl: curl(url, body, key), python: python(url, body, key, ollama), js: js(url, body, key, ollama) };
+  const fm = cfg.api === 'apple' ? fmCommand(cfg) : '';
+  return { url, body, warnings, fm, curl: curl(url, body, key), python: python(url, body, key, ollama), js: js(url, body, key, ollama) };
 }

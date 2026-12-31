@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Local model command builder | fmcli</title>
-<meta name="description" content="Build correctly quoted curl, Python and JavaScript requests for OpenAI-compatible servers and Ollama. Runs in your browser.">
+<title>Chat with the Apple model on your Mac | fmcli</title>
+<meta name="description" content="Chat with Apple's on-device Foundation Model from your browser on macOS 27, and build commands for fm, Ollama and other local model servers.">
 <link rel="canonical" href="https://fmcli.github.io/">
-<meta property="og:title" content="Local model command builder">
-<meta property="og:description" content="Correctly quoted curl, Python and JavaScript for local language model servers.">
+<meta property="og:title" content="Chat with the Apple model on your Mac">
+<meta property="og:description" content="Use Apple's on-device Foundation Model from your browser on macOS 27. Nothing leaves your Mac.">
 <meta property="og:url" content="https://fmcli.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231746a2'/%3E%3Cpath d='M8 9l7 7-7 7M17 24h8' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -17,68 +17,105 @@
 <body>
 <!-- guide:bar -->
 <div class="gd-bar" role="navigation" aria-label="About this site">
-<p><strong>fmcli</strong> <span>Build a request for a model running on your own computer.</span></p>
+<p><strong>fmcli</strong> <span>Use the language model built into macOS 27 from your browser.</span></p>
 <div><button type="button" data-goto="gd-what">What it is</button><button type="button" data-goto="gd-how">How it works</button><button type="button" data-goto="gd-examples">Examples</button><button type="button" data-goto="gd-questions">Questions</button><a href="https://github.com/fmcli/fmcli.github.io">GitHub</a></div>
 </div>
 <!-- /guide:bar -->
-<header><h1>Local model command builder</h1><p>Fill in the request. Copy a command that survives quotes, newlines and symbols.</p></header>
+<header><h1>Chat with the Apple model on your Mac</h1><p>macOS 27 has a language model built in. Start one small helper and use it from this page. Your messages stay on your Mac.</p></header>
 <main>
+<section id="run" aria-label="Chat">
+<div id="setup">
+  <h2>Connect</h2>
+  <ol>
+    <li><strong>Open Terminal and run this.</strong>
+      <div class="cmd"><code id="start">curl -fsSLO https://fmcli.github.io/fmcli.pl &amp;&amp; perl fmcli.pl</code><button type="button" id="copystart">Copy</button></div>
+      <p>It downloads a short script to the current folder and runs it. There is nothing to install. <a href="fmcli.pl" id="read">Read the script first</a>.</p></li>
+    <li><strong>Use the page that opens.</strong>
+      <p>The helper opens a copy of this page from your own Mac, already connected. It works in any browser.</p></li>
+  </ol>
+  <div id="here"><p>Or stay on this page. In Chrome, allow access to your local network if asked. Safari may block this, so use the page that opened.</p>
+  <button type="button" id="connect" class="main">Connect this page</button></div>
+  <p id="state" role="status"></p>
+</div>
+<div id="chat" hidden>
+  <div class="top"><p id="on" role="status"></p><button type="button" id="fresh">New chat</button></div>
+  <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+  <p id="err" role="alert"></p>
+  <form id="ask"><label for="say">Message</label><div class="say"><textarea id="say" rows="2" placeholder="Ask something, or paste text to summarize"></textarea><button type="submit" id="send" class="main">Send</button><button type="button" id="stop" hidden>Stop</button></div></form>
+  <details><summary>Instructions and settings</summary><div class="opts">
+    <div class="wide"><label for="inst">Instructions for the model</label><textarea id="inst" rows="2" placeholder="Answer in one short paragraph."></textarea></div>
+    <div><label for="which">Model</label><select id="which"></select></div>
+    <div><label for="heat">Temperature, 0 to 2</label><input id="heat" type="number" min="0" max="2" step="0.1" placeholder="Apple's default"></div></div></details>
+</div>
+</section>
+<section id="make" aria-labelledby="mh2"><div class="intro"><h2 id="mh2">Build a command</h2><p>Use the same model from Terminal or your own code. Quotes, new lines and symbols are handled for you.</p></div>
+<div class="builder">
 <form id="form" autocomplete="off">
   <fieldset class="api"><legend>API</legend>
-    <label><input type="radio" name="api" value="openai" checked> OpenAI-compatible <code>/v1/chat/completions</code></label>
+    <label><input type="radio" name="api" value="apple" checked> Apple model, <code>fm</code> on macOS 27</label>
+    <label><input type="radio" name="api" value="openai"> OpenAI-compatible <code>/v1/chat/completions</code></label>
     <label><input type="radio" name="api" value="ollama"> Ollama <code>/api/chat</code></label></fieldset>
-  <div class="row"><label for="base">Server address</label><input id="base" name="base" list="ports" value="http://localhost:11434" spellcheck="false" inputmode="url">
-  <datalist id="ports"><option value="http://localhost:11434">Ollama default</option><option value="http://localhost:1234">LM Studio default</option><option value="http://localhost:8080">llama.cpp server default</option><option value="http://localhost:8000">vLLM default</option></datalist></div>
-  <div class="row"><label for="model">Model name</label><input id="model" name="model" value="my-model" spellcheck="false" aria-describedby="mh"><small id="mh">Exactly as your server lists it.</small></div>
+  <div class="row"><label for="base">Server address</label><input id="base" name="base" list="ports" value="http://localhost:1976" spellcheck="false" inputmode="url">
+  <datalist id="ports"><option value="http://localhost:1976">Apple, fm serve</option><option value="http://localhost:11434">Ollama default</option><option value="http://localhost:1234">LM Studio default</option><option value="http://localhost:8080">llama.cpp server default</option><option value="http://localhost:8000">vLLM default</option></datalist></div>
+  <div class="row"><label for="model">Model name</label><input id="model" name="model" value="system" spellcheck="false" aria-describedby="mh"><small id="mh">Exactly as your server lists it. Apple's on-device model is called system.</small></div>
   <div class="row"><label for="system">System text (optional)</label><textarea id="system" name="system" rows="2">Answer in one short paragraph.</textarea></div>
   <div class="row"><label for="prompt">Prompt</label><textarea id="prompt" name="prompt" rows="5">What's the difference between "a pint" and $5 of milk?</textarea></div>
   <details><summary>Options</summary><div class="opts">
     <div><label for="temperature">Temperature</label><input id="temperature" name="temperature" inputmode="decimal"></div>
-    <div><label for="topP">Top p</label><input id="topP" name="topP" inputmode="decimal"></div>
+    <div data-not-apple><label for="topP">Top p</label><input id="topP" name="topP" inputmode="decimal"></div>
     <div><label for="maxTokens">Max output tokens</label><input id="maxTokens" name="maxTokens" inputmode="numeric"></div>
-    <div><label for="seed">Seed</label><input id="seed" name="seed" inputmode="numeric"></div>
+    <div data-not-apple><label for="seed">Seed</label><input id="seed" name="seed" inputmode="numeric"></div>
     <div id="ctxbox" hidden><label for="numCtx">Context length</label><input id="numCtx" name="numCtx" inputmode="numeric"></div>
-    <div class="wide"><label for="stop">Stop sequences, one per line</label><textarea id="stop" name="stop" rows="2"></textarea></div>
-    <label class="wide"><input type="checkbox" name="json"> Ask for JSON output</label>
+    <div class="wide" data-not-apple><label for="stops">Stop sequences, one per line</label><textarea id="stops" name="stop" rows="2"></textarea></div>
+    <label class="wide" data-not-apple><input type="checkbox" name="json"> Ask for JSON output</label>
     <p class="wide">Blank options are left out, so the server's own defaults apply. Not every server supports every option.</p></div></details>
   <label class="check"><input type="checkbox" name="stream"> Stream the reply as it is written</label>
-  <div class="row"><label for="keyEnv">API key variable name (optional)</label><input id="keyEnv" name="keyEnv" placeholder="LOCAL_API_KEY" spellcheck="false" aria-describedby="kh"><small id="kh">Name of an environment variable, never the key itself. The command reads it when you run it.</small></div>
+  <div class="row" data-not-apple><label for="keyEnv">API key variable name (optional)</label><input id="keyEnv" name="keyEnv" placeholder="LOCAL_API_KEY" spellcheck="false" aria-describedby="kh"><small id="kh">Name of an environment variable, never the key itself. The command reads it when you run it.</small></div>
 </form>
 <section id="out" aria-label="Generated code">
   <div class="bar"><div id="tabs" role="tablist" aria-label="Language">
-    <button role="tab" type="button" id="t-curl" aria-controls="panel" aria-selected="true">curl</button><button role="tab" type="button" id="t-python" aria-controls="panel" aria-selected="false" tabindex="-1">Python</button><button role="tab" type="button" id="t-js" aria-controls="panel" aria-selected="false" tabindex="-1">JavaScript</button></div>
+    <button role="tab" type="button" id="t-fm" aria-controls="panel" aria-selected="true">Terminal</button><button role="tab" type="button" id="t-curl" aria-controls="panel" aria-selected="false" tabindex="-1">curl</button><button role="tab" type="button" id="t-python" aria-controls="panel" aria-selected="false" tabindex="-1">Python</button><button role="tab" type="button" id="t-js" aria-controls="panel" aria-selected="false" tabindex="-1">JavaScript</button></div>
     <button id="copy" type="button">Copy</button></div>
-  <pre id="panel" role="tabpanel" aria-labelledby="t-curl" tabindex="0"><code id="code"></code></pre>
+  <pre id="panel" role="tabpanel" aria-labelledby="t-fm" tabindex="0"><code id="code"></code></pre>
   <p id="note"></p><p id="msg" role="status"></p>
 </section>
+</div></section>
 </main>
 <!-- guide -->
 <div class="gd" role="region" aria-label="Guide">
-<div class="gd-sec" id="gd-what" tabindex="-1"><h2>What is a local model server?</h2><div>
-<p class="gd-lead">Programs such as Ollama, LM Studio, llama.cpp and vLLM run a language model on your own machine. They listen at a local web address, and you talk to the model by sending a request to that address, often from a terminal.</p>
-<p>Writing that request by hand is fiddly. One apostrophe in your prompt can end the command early, and a line break can spoil the JSON. Fill in the form here and you get a command with every quote and symbol handled, in curl, Python or JavaScript.</p>
+<div class="gd-sec" id="gd-what" tabindex="-1"><h2>What is the Apple model on your Mac?</h2><div>
+<p class="gd-lead">Macs with Apple Intelligence already have a language model on the disk. Apple calls the system behind it Foundation Models. It can answer questions, summarize text and rewrite a message without the internet, an account or a bill for each word. In macOS 27, Apple added a Terminal command for it called <code>fm</code>.</p>
+<p>This page puts a chat window on top of that command. Because Apple doesn’t let websites use the model directly, you start a small helper on your Mac first. The page also writes ready-made commands for <code>fm</code>, and for other local servers such as Ollama and LM Studio.</p>
 <h3>Who it’s for</h3>
-<ul><li>People trying their first local model</li><li>Developers testing a prompt before writing code</li><li>Anyone whose curl command keeps breaking</li></ul></div></div>
+<ul><li>Mac owners who want a private assistant</li><li>Developers trying Apple’s model before writing an app</li><li>Anyone running Ollama or another local server</li></ul></div></div>
 <div class="gd-sec" id="gd-how" tabindex="-1"><h2>How it works</h2>
-<ol><li><h3>Choose the API</h3><p>Pick the OpenAI-compatible style, which many servers offer, or Ollama’s own.</p></li>
-<li><h3>Set the address and model</h3><p>The address box suggests common defaults. Type the model name exactly as your server lists it.</p></li>
-<li><h3>Write the prompt</h3><p>Quotes, new lines and dollar signs are all fine.</p></li>
-<li><h3>Copy and run</h3><p>Paste the curl command in your terminal, or take the Python or JavaScript version.</p></li></ol></div>
+<ol><li><h3>Start the helper</h3><p>Copy the command into Terminal. It uses Perl, which comes with macOS, so nothing is installed.</p></li>
+<li><h3>Open the page</h3><p>The helper opens a copy of this page from your own Mac and connects it.</p></li>
+<li><h3>Chat</h3><p>Messages go from the page to the helper, and from there to Apple’s <code>fm serve</code>. Answers appear as they are written.</p></li>
+<li><h3>Stop it</h3><p>Press Control-C in Terminal. The model’s server stops too and nothing is left running.</p></li></ol></div>
 <div class="gd-sec" id="gd-examples" tabindex="-1"><h2>Examples</h2><div class="gd-exs">
-<div class="gd-ex"><h3>An apostrophe, handled</h3><p class="gd-l">You enter</p><pre tabindex="0">What's 2 + 2?</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">'What'\''s 2 + 2?'</pre><p>This is how a shell needs it written. The page does it for you.</p></div>
-<div class="gd-ex"><h3>Where the request goes</h3><p class="gd-l">You enter</p><pre tabindex="0">LM Studio: http://localhost:1234
-Ollama: http://localhost:11434</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">http://localhost:1234/v1/chat/completions
-http://localhost:11434/api/chat</pre><p>You enter the address and the page adds the right path.</p></div></div></div>
+<div class="gd-ex"><h3>One question in Terminal</h3><p class="gd-l">You enter</p><pre tabindex="0">Prompt: What's 2+2?
+Instructions: Be brief.</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">fm respond --no-stream --instructions 'Be brief.' \
+  -- 'What'\''s 2+2?'</pre><p>The odd marks around the apostrophe are how a shell needs it written.</p></div>
+<div class="gd-ex"><h3>From your own code</h3><p class="gd-l">You enter</p><pre tabindex="0">fm serve --port 1976</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">POST http://localhost:1976/v1/chat/completions
+Model name: system</pre><p>Choose the curl, Python or JavaScript tab for a full request.</p></div>
+<div class="gd-ex"><h3>A good job for a small model</h3><p class="gd-l">You enter</p><pre tabindex="0">Paste three paragraphs and ask:
+“Summarize this in two sentences.”</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">A short summary, made on your Mac</pre><p>It is better at working on text you give it than at recalling facts. Check anything important.</p></div></div></div>
 <div class="gd-sec" id="gd-questions" tabindex="-1"><h2>Questions</h2><div>
-<h3>It says connection refused. What now?</h3>
-<p>Check that your server is running and that the port matches. The page can’t test this, because it never contacts your server.</p>
-<h3>Where do I put my API key?</h3>
-<p>Not here. Enter the name of an environment variable, such as LOCAL_API_KEY, and the command reads the key when you run it.</p>
-<h3>Does the curl command work on Windows?</h3>
-<p>It’s quoted for sh, bash and zsh, which includes WSL. For PowerShell or cmd, use the Python or JavaScript version.</p></div></div>
+<h3>What do I need?</h3>
+<p>A Mac with Apple silicon, macOS 27 or later, and Apple Intelligence turned on in System Settings. Run <code>fm available</code> in Terminal to check.</p>
+<h3>Is the helper safe?</h3>
+<p>It is one short file that you can <a href="fmcli.pl">read first</a>. It listens only on your own Mac, refuses every website except this one, and keeps no record of your messages.</p>
+<h3>Do my messages leave my Mac?</h3>
+<p>Not with the on-device model, called system. If your Mac also offers pcc, choosing it sends messages to Apple’s Private Cloud Compute, and the page says so.</p>
+<h3>It says the chat is too long.</h3>
+<p>The model can only keep a limited amount of text in mind. Start a new chat, or paste a shorter piece.</p>
+<h3>Why are some options missing for Apple?</h3>
+<p>Apple’s server ignores seed, stop words and the older length setting, so the page doesn’t offer them. They are there when you choose Ollama or another server.</p></div></div>
 </div>
 <!-- /guide -->
-<footer><p>Nothing you type is sent or saved. This page does not contact your server. Not affiliated with OpenAI, Ollama or any server project. <a href="https://github.com/fmcli/fmcli.github.io">Source on GitHub</a></p></footer>
+<footer><p>Chat messages go only to the helper on your Mac and are not saved. The command builder sends nothing. Not affiliated with Apple, OpenAI, Ollama or any server project. <a href="https://github.com/fmcli/fmcli.github.io">Source on GitHub</a></p></footer>
+<script type="module" src="chat.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
