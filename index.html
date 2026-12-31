@@ -11,8 +11,16 @@
 <meta property="og:url" content="https://fmcli.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231746a2'/%3E%3Cpath d='M8 9l7 7-7 7M17 24h8' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
 </head>
 <body>
+<!-- guide:bar -->
+<div class="gd-bar" role="navigation" aria-label="About this site">
+<p><strong>fmcli</strong> <span>Build a request for a model running on your own computer.</span></p>
+<div><button type="button" data-goto="gd-what">What it is</button><button type="button" data-goto="gd-how">How it works</button><button type="button" data-goto="gd-examples">Examples</button><button type="button" data-goto="gd-questions">Questions</button><a href="https://github.com/fmcli/fmcli.github.io">GitHub</a></div>
+</div>
+<!-- /guide:bar -->
 <header><h1>Local model command builder</h1><p>Fill in the request. Copy a command that survives quotes, newlines and symbols.</p></header>
 <main>
 <form id="form" autocomplete="off">
@@ -44,6 +52,32 @@
   <p id="note"></p><p id="msg" role="status"></p>
 </section>
 </main>
+<!-- guide -->
+<div class="gd" role="region" aria-label="Guide">
+<div class="gd-sec" id="gd-what" tabindex="-1"><h2>What is a local model server?</h2><div>
+<p class="gd-lead">Programs such as Ollama, LM Studio, llama.cpp and vLLM run a language model on your own machine. They listen at a local web address, and you talk to the model by sending a request to that address, often from a terminal.</p>
+<p>Writing that request by hand is fiddly. One apostrophe in your prompt can end the command early, and a line break can spoil the JSON. Fill in the form here and you get a command with every quote and symbol handled, in curl, Python or JavaScript.</p>
+<h3>Who it’s for</h3>
+<ul><li>People trying their first local model</li><li>Developers testing a prompt before writing code</li><li>Anyone whose curl command keeps breaking</li></ul></div></div>
+<div class="gd-sec" id="gd-how" tabindex="-1"><h2>How it works</h2>
+<ol><li><h3>Choose the API</h3><p>Pick the OpenAI-compatible style, which many servers offer, or Ollama’s own.</p></li>
+<li><h3>Set the address and model</h3><p>The address box suggests common defaults. Type the model name exactly as your server lists it.</p></li>
+<li><h3>Write the prompt</h3><p>Quotes, new lines and dollar signs are all fine.</p></li>
+<li><h3>Copy and run</h3><p>Paste the curl command in your terminal, or take the Python or JavaScript version.</p></li></ol></div>
+<div class="gd-sec" id="gd-examples" tabindex="-1"><h2>Examples</h2><div class="gd-exs">
+<div class="gd-ex"><h3>An apostrophe, handled</h3><p class="gd-l">You enter</p><pre tabindex="0">What's 2 + 2?</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">'What'\''s 2 + 2?'</pre><p>This is how a shell needs it written. The page does it for you.</p></div>
+<div class="gd-ex"><h3>Where the request goes</h3><p class="gd-l">You enter</p><pre tabindex="0">LM Studio: http://localhost:1234
+Ollama: http://localhost:11434</pre><p class="gd-l">You get</p><pre class="gd-out" tabindex="0">http://localhost:1234/v1/chat/completions
+http://localhost:11434/api/chat</pre><p>You enter the address and the page adds the right path.</p></div></div></div>
+<div class="gd-sec" id="gd-questions" tabindex="-1"><h2>Questions</h2><div>
+<h3>It says connection refused. What now?</h3>
+<p>Check that your server is running and that the port matches. The page can’t test this, because it never contacts your server.</p>
+<h3>Where do I put my API key?</h3>
+<p>Not here. Enter the name of an environment variable, such as LOCAL_API_KEY, and the command reads the key when you run it.</p>
+<h3>Does the curl command work on Windows?</h3>
+<p>It’s quoted for sh, bash and zsh, which includes WSL. For PowerShell or cmd, use the Python or JavaScript version.</p></div></div>
+</div>
+<!-- /guide -->
 <footer><p>Nothing you type is sent or saved. This page does not contact your server. Not affiliated with OpenAI, Ollama or any server project. <a href="https://github.com/fmcli/fmcli.github.io">Source on GitHub</a></p></footer>
 <script type="module" src="app.js"></script>
 </body>
