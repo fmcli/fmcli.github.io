@@ -15,7 +15,7 @@ use IO::Socket::INET;
 use IO::Socket::UNIX;
 
 my $SITE = 'https://fmcli.github.io';
-my %FILES = ('index.html' => 'text/html; charset=utf-8', map({ $_ => 'text/css; charset=utf-8' } qw(style.css guide.css)), map({ $_ => 'text/javascript; charset=utf-8' } qw(app.js chat.js core.js guide.js)));
+my %FILES = ('index.html' => 'text/html; charset=utf-8', map({ $_ => 'text/css; charset=utf-8' } qw(style.css guide.css)), map({ $_ => 'text/javascript; charset=utf-8' } qw(analytics.js app.js chat.js core.js guide.js track.js)));
 my %API = ('/health' => 'GET', '/v1/models' => 'GET', '/v1/chat/completions' => 'POST');
 my $MAX_BODY = 2_000_000;
 

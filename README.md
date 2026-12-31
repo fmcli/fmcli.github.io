@@ -26,6 +26,10 @@ macOS 27 includes `fm serve`, a Chat Completions server for the model, but it re
 
 Safari may block an https page from calling a local address. The local copy works in any browser.
 
+### Analytics
+
+The website uses PostHog to count visits, clicks and a few named actions, such as "message sent". It starts only on fmcli.github.io, so the copy the helper opens has no analytics. Messages, answers, prompts and generated commands are never sent: those parts of the page carry PostHog's `ph-no-capture` class, and `track()` is only given fixed names and numbers.
+
 ## Build commands
 
 Enter a model, prompt, instructions and options. Get the same request as:

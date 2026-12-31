@@ -1,5 +1,6 @@
 // Chat with the Apple model through the helper (fmcli.pl) running on this Mac.
 import { streamReader, explain } from './core.js';
+import { track } from './track.js';
 const $ = (id) => document.getElementById(id);
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const base = local ? '' : 'http://127.0.0.1:1977';
@@ -14,8 +15,9 @@ async function connect() {
     const models = (await r.json()).models ?? [], ready = models.filter((m) => m.available);
     if (!ready.length) { say(`The helper is running, but the model is not ready. ${models[0]?.reason ?? ''} Check that Apple Intelligence is on in System Settings.`, true); return; }
     $('which').replaceChildren(...ready.map((m) => new Option(m.name === 'system' ? 'On this Mac (system)' : m.name === 'pcc' ? 'Apple\u2019s servers (pcc, Private Cloud Compute)' : m.name, m.name)));
-    where(); $('setup').hidden = true; $('chat').hidden = false; $('say').focus({ preventScroll: true }); say('');
+    where(); $('setup').hidden = true; $('chat').hidden = false; $('say').focus({ preventScroll: true }); say(''); track('helper connected');
   } catch {
+    track('helper not reached');
     say(local ? 'The helper is not running here. Start it with the command above.'
       : 'This page could not reach the helper. Check that the command is still running in Terminal, and that your browser is allowed to use your local network. The page the helper opened, http://127.0.0.1:1977, avoids this.', true);
   } finally { $('connect').disabled = false; }
@@ -34,6 +36,7 @@ async function send() {
   if (!$('heat').checkValidity()) { $('err').textContent = 'Temperature must be from 0 to 2.'; return; }
   const inst = $('inst').value.trim(), messages = [...(inst ? [{ role: 'system', content: inst }] : []), ...turns, { role: 'user', content: text }];
   const mine = running = new AbortController();
+  track('message sent', { model: $('which').value, turn: turns.length / 2 + 1 });
   $('err').textContent = ''; $('say').value = ''; $('send').hidden = true; $('stop').hidden = false;
   const you = bubble('You', text), it = bubble('Model', ''); it.d.classList.add('wait');
   let got = '', failed = '', gone = false;
@@ -56,11 +59,12 @@ async function send() {
 
 $('ask').onsubmit = (e) => { e.preventDefault(); send(); };
 $('say').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
-$('stop').onclick = () => running?.abort();
-$('fresh').onclick = () => { running?.abort(); running = null; turns = []; $('log').replaceChildren(); $('err').textContent = ''; $('send').hidden = false; $('stop').hidden = true; $('say').focus(); };
+$('stop').onclick = () => { running?.abort(); track('answer stopped'); };
+$('fresh').onclick = () => { track('new chat started'); running?.abort(); running = null; turns = []; $('log').replaceChildren(); $('err').textContent = ''; $('send').hidden = false; $('stop').hidden = true; $('say').focus(); };
 $('which').onchange = where;
 $('connect').onclick = connect;
 $('copystart').onclick = async () => {
+  track('helper command copied');
   try { await navigator.clipboard.writeText($('start').textContent); $('copystart').textContent = 'Copied'; } catch { getSelection().selectAllChildren($('start')); $('copystart').textContent = 'Press \u2318C'; }
   setTimeout(() => { $('copystart').textContent = 'Copy'; }, 1800);
 };

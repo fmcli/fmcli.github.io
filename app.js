@@ -1,4 +1,5 @@
 import { build } from './core.js';
+import { track } from './track.js';
 const $ = (id) => document.getElementById(id), form = $('form'), tabs = [...document.querySelectorAll('[role=tab]')];
 const notes = {
   fm: 'Runs in Terminal on macOS 27 or later. fm respond has no temperature or length setting, so use one of the other tabs for those.',
@@ -14,7 +15,7 @@ function draw() {
   if (cfg.api !== api) {
     // Swap the address and model only if they are still the ones filled in for the old choice.
     ['base', 'model'].forEach((k, i) => { if ($(k).value === starts[api][i]) cfg[k] = $(k).value = starts[cfg.api][i]; });
-    api = cfg.api;
+    api = cfg.api; track('api changed', { api });
     if (!apple && lang === 'fm') return pick($('t-curl'));
     if (apple) return pick($('t-fm'));
   }
@@ -36,8 +37,10 @@ tabs.forEach((t) => {
 });
 $('copy').onclick = async () => {
   if (!result) return;
+  let copied = true;
   try { await navigator.clipboard.writeText(result[lang]); $('copy').textContent = 'Copied'; }
-  catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Press Ctrl+C'; }
+  catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Press Ctrl+C'; copied = false; }
+  track('command copied', { api, language: lang, copied });
   setTimeout(() => { $('copy').textContent = 'Copy'; }, 1800);
 };
 form.oninput = draw; form.onsubmit = (e) => e.preventDefault(); draw();

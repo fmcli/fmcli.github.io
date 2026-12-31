@@ -23,6 +23,16 @@ test('the fm command passes text through the shell unchanged', () => {
   assert.equal(build({ ...base, stream: 'on' }).fm, "fm respond \\\n  -- 'hi'");
 });
 
+test('analytics runs only on the live site and private areas are blocked', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), code = fs.readFileSync(path.join(root, 'analytics.js'), 'utf8');
+  for (const id of ['log', 'err', 'say', 'inst', 'form', 'panel']) assert.match(html, new RegExp(`id="${id}" class="ph-no-capture"`), id);
+  for (const [hostname, calls] of [['fmcli.github.io', 1], ['127.0.0.1', 0], ['localhost', 0]]) {
+    let n = 0; const posthog = { __SV: 1, init: () => { n += 1; } };
+    new Function('document', 'window', 'location', 'posthog', code)({}, { posthog }, { hostname }, posthog);
+    assert.equal(n, calls, hostname);
+  }
+});
+
 test('the stream reader handles any split and reports errors', () => {
   const s = ['{"choices":[{"delta":{"role":"assistant"}}]}', '{"choices":[{"delta":{"content":"Hé "}}]}', '{"choices":[{"delta":{"content":"you"}}]}', '[DONE]'].map((x) => `data: ${x}\n\n`).join('');
   for (const n of [1, 3, 1000]) { const read = streamReader(); let out = ''; for (let i = 0; i < s.length; i += n) out += read(s.slice(i, i + n)); assert.equal(out, 'Hé you'); }
@@ -64,7 +74,7 @@ http.createServer((q, r) => { let b = ''; q.on('data', (d) => b += d).on('end', 
   assert.equal(await code('POST', chat, { ...type, Origin: SITE, 'Content-Length': '99999999' }), 413);
   assert.equal(await code('GET', '/health'), 200);
   assert.match((await ask('GET', '/')).body, /<!doctype html>/i);
-  for (const f of ['/chat.js', '/app.js', '/core.js', '/style.css', '/guide.css', '/guide.js']) assert.equal(await code('GET', f), 200, f);
+  for (const f of ['/chat.js', '/analytics.js', '/track.js', '/app.js', '/core.js', '/style.css', '/guide.css', '/guide.js']) assert.equal(await code('GET', f), 200, f);
   for (const f of ['/README.md', '/../README.md', '/%2e%2e/README.md', '/.git/config']) assert.equal(await code('GET', f), 404, f);
   p.removeAllListeners('exit'); p.kill('SIGINT'); await new Promise((ok) => p.on('exit', ok)); assert.equal(err, '');
 });

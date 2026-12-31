@@ -7,7 +7,7 @@
 <meta name="description" content="Chat with Apple's on-device Foundation Model from your browser on macOS 27, and build commands for fm, Ollama and other local model servers.">
 <link rel="canonical" href="https://fmcli.github.io/">
 <meta property="og:title" content="Chat with the Apple model on your Mac">
-<meta property="og:description" content="Use Apple's on-device Foundation Model from your browser on macOS 27. Nothing leaves your Mac.">
+<meta property="og:description" content="Use Apple's on-device Foundation Model from your browser on macOS 27. Your messages stay on your Mac.">
 <meta property="og:url" content="https://fmcli.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231746a2'/%3E%3Cpath d='M8 9l7 7-7 7M17 24h8' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -39,18 +39,18 @@
 </div>
 <div id="chat" hidden>
   <div class="top"><p id="on" role="status"></p><button type="button" id="fresh">New chat</button></div>
-  <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
-  <p id="err" role="alert"></p>
-  <form id="ask"><label for="say">Message</label><div class="say"><textarea id="say" rows="2" placeholder="Ask something, or paste text to summarize"></textarea><button type="submit" id="send" class="main">Send</button><button type="button" id="stop" hidden>Stop</button></div></form>
+  <div id="log" class="ph-no-capture" role="log" aria-label="Conversation" tabindex="0"></div>
+  <p id="err" class="ph-no-capture" role="alert"></p>
+  <form id="ask"><label for="say">Message</label><div class="say"><textarea id="say" class="ph-no-capture" rows="2" placeholder="Ask something, or paste text to summarize"></textarea><button type="submit" id="send" class="main">Send</button><button type="button" id="stop" hidden>Stop</button></div></form>
   <details><summary>Instructions and settings</summary><div class="opts">
-    <div class="wide"><label for="inst">Instructions for the model</label><textarea id="inst" rows="2" placeholder="Answer in one short paragraph."></textarea></div>
+    <div class="wide"><label for="inst">Instructions for the model</label><textarea id="inst" class="ph-no-capture" rows="2" placeholder="Answer in one short paragraph."></textarea></div>
     <div><label for="which">Model</label><select id="which"></select></div>
     <div><label for="heat">Temperature, 0 to 2</label><input id="heat" type="number" min="0" max="2" step="0.1" placeholder="Apple's default"></div></div></details>
 </div>
 </section>
 <section id="make" aria-labelledby="mh2"><div class="intro"><h2 id="mh2">Build a command</h2><p>Use the same model from Terminal or your own code. Quotes, new lines and symbols are handled for you.</p></div>
 <div class="builder">
-<form id="form" autocomplete="off">
+<form id="form" class="ph-no-capture" autocomplete="off">
   <fieldset class="api"><legend>API</legend>
     <label><input type="radio" name="api" value="apple" checked> Apple model, <code>fm</code> on macOS 27</label>
     <label><input type="radio" name="api" value="openai"> OpenAI-compatible <code>/v1/chat/completions</code></label>
@@ -76,7 +76,7 @@
   <div class="bar"><div id="tabs" role="tablist" aria-label="Language">
     <button role="tab" type="button" id="t-fm" aria-controls="panel" aria-selected="true">Terminal</button><button role="tab" type="button" id="t-curl" aria-controls="panel" aria-selected="false" tabindex="-1">curl</button><button role="tab" type="button" id="t-python" aria-controls="panel" aria-selected="false" tabindex="-1">Python</button><button role="tab" type="button" id="t-js" aria-controls="panel" aria-selected="false" tabindex="-1">JavaScript</button></div>
     <button id="copy" type="button">Copy</button></div>
-  <pre id="panel" role="tabpanel" aria-labelledby="t-fm" tabindex="0"><code id="code"></code></pre>
+  <pre id="panel" class="ph-no-capture" role="tabpanel" aria-labelledby="t-fm" tabindex="0"><code id="code"></code></pre>
   <p id="note"></p><p id="msg" role="status"></p>
 </section>
 </div></section>
@@ -107,14 +107,15 @@ Model name: system</pre><p>Choose the curl, Python or JavaScript tab for a full 
 <h3>Is the helper safe?</h3>
 <p>It is one short file that you can <a href="fmcli.pl">read first</a>. It listens only on your own Mac, refuses every website except this one, and keeps no record of your messages.</p>
 <h3>Do my messages leave my Mac?</h3>
-<p>Not with the on-device model, called system. If your Mac also offers pcc, choosing it sends messages to Apple’s Private Cloud Compute, and the page says so.</p>
+<p>Not with the on-device model, called system. If your Mac also offers pcc, choosing it sends messages to Apple’s Private Cloud Compute, and the page says so. The website counts visits and clicks with PostHog, but never sends it what you type or what the model writes. The copy the helper opens has no analytics at all.</p>
 <h3>It says the chat is too long.</h3>
 <p>The model can only keep a limited amount of text in mind. Start a new chat, or paste a shorter piece.</p>
 <h3>Why are some options missing for Apple?</h3>
 <p>Apple’s server ignores seed, stop words and the older length setting, so the page doesn’t offer them. They are there when you choose Ollama or another server.</p></div></div>
 </div>
 <!-- /guide -->
-<footer><p>Chat messages go only to the helper on your Mac and are not saved. The command builder sends nothing. Not affiliated with Apple, OpenAI, Ollama or any server project. <a href="https://github.com/fmcli/fmcli.github.io">Source on GitHub</a></p></footer>
+<footer><p>Chat messages go only to the helper on your Mac and are not saved. This website uses PostHog to count visits and clicks, but never sends it your messages, prompts or commands. The copy the helper opens has no analytics. Not affiliated with Apple, OpenAI, Ollama or any server project. <a href="https://github.com/fmcli/fmcli.github.io">Source on GitHub</a></p></footer>
+<script src="analytics.js"></script>
 <script type="module" src="chat.js"></script>
 <script type="module" src="app.js"></script>
 </body>
